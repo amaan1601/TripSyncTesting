@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/avatar_illustration.dart';
 
-/// Edit Profile Screen
+/// Edit Profile Screen (Avatar Selection & Profile Fields)
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
 
@@ -17,19 +18,34 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late TextEditingController _displayNameController;
   late TextEditingController _phoneController;
 
+  int _selectedAvatarId = 0;
   bool _isDirty = false;
   bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _fullNameController = TextEditingController(text: 'Alex Morgan');
-    _displayNameController = TextEditingController(text: 'Alex');
-    _phoneController = TextEditingController(text: '+1 (555) 234-5678');
+    _fullNameController = TextEditingController();
+    _displayNameController = TextEditingController(text: 'Traveler');
+    _phoneController = TextEditingController();
 
     _fullNameController.addListener(_markDirty);
     _displayNameController.addListener(_markDirty);
     _phoneController.addListener(_markDirty);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is Map) {
+      if (args.containsKey('displayName') && _displayNameController.text == 'Traveler') {
+        _displayNameController.text = args['displayName'] ?? 'Traveler';
+      }
+      if (args.containsKey('avatarId')) {
+        _selectedAvatarId = args['avatarId'] ?? 0;
+      }
+    }
   }
 
   void _markDirty() {
@@ -84,7 +100,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _isLoading = true;
       });
 
-      await Future.delayed(const Duration(milliseconds: 800));
+      // Prepared to save to Supabase profiles table in a later phase
+      await Future.delayed(const Duration(milliseconds: 600));
 
       if (mounted) {
         setState(() {
@@ -94,7 +111,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Profile updated successfully! (Prototype)'),
+            content: Text('Profile updated! (Prepared for Supabase)'),
             backgroundColor: AppColors.forestGreen,
             behavior: SnackBarBehavior.floating,
           ),
@@ -104,6 +121,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           'fullName': _fullNameController.text.trim(),
           'displayName': _displayNameController.text.trim(),
           'phone': _phoneController.text.trim(),
+          'avatarId': _selectedAvatarId,
         });
       }
     }
@@ -130,69 +148,92 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             child: Form(
               key: _formKey,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Avatar & Change Photo Container
-                  Center(
-                    child: Stack(
-                      children: [
-                        CircleAvatar(
-                          radius: 46,
-                          backgroundColor: AppColors.terracotta,
-                          child: const Text(
-                            'AM',
-                            style: TextStyle(
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.white,
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: InkWell(
-                            onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content:
-                                      Text('Change photo picker (Prototype)'),
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: AppColors.forestGreen,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                    color: AppColors.paperBackground, width: 2),
-                              ),
-                              child: const Icon(
-                                Icons.camera_alt,
-                                size: 16,
-                                color: AppColors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                  // Illustrated Avatar Selection Section
+                  const Text(
+                    'Choose Your Traveler Avatar',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.brownText,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  TextButton(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Change photo picker (Prototype)'),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    },
-                    child: const Text('Change Profile Photo'),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Select a predefined character icon for your profile.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.mutedText,
+                    ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
+
+                  // Avatar Grid Selection
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.paperBackground,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.borders),
+                    ),
+                    child: Wrap(
+                      spacing: 16,
+                      runSpacing: 16,
+                      alignment: WrapAlignment.center,
+                      children: List.generate(
+                        AvatarIllustration.avatars.length,
+                        (index) {
+                          final avatar = AvatarIllustration.avatars[index];
+                          final isSelected = index == _selectedAvatarId;
+
+                          return GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                _selectedAvatarId = index;
+                                _markDirty();
+                              });
+                            },
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: isSelected
+                                          ? AppColors.terracotta
+                                          : Colors.transparent,
+                                      width: 3,
+                                    ),
+                                  ),
+                                  child: AvatarIllustration(
+                                    avatarId: index,
+                                    radius: 28,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  avatar.name,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                    color: isSelected
+                                        ? AppColors.terracotta
+                                        : AppColors.mutedText,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
 
                   // Profile Fields Card Container
                   Container(
@@ -206,7 +247,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Personal Information',
+                          'Personal Details',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -220,16 +261,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           controller: _fullNameController,
                           textCapitalization: TextCapitalization.words,
                           decoration: const InputDecoration(
-                            labelText: 'Full Name *',
-                            hintText: 'Alex Morgan',
+                            labelText: 'Full Name',
+                            hintText: 'e.g., Alex Morgan',
                             prefixIcon: Icon(Icons.person_outline, size: 20),
                           ),
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'Please enter your full name';
-                            }
-                            return null;
-                          },
                         ),
                         const SizedBox(height: 14),
 
@@ -238,10 +273,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           controller: _displayNameController,
                           textCapitalization: TextCapitalization.words,
                           decoration: const InputDecoration(
-                            labelText: 'Display Name',
-                            hintText: 'Alex',
+                            labelText: 'Display Name *',
+                            hintText: 'e.g., Alex',
                             prefixIcon: Icon(Icons.badge_outlined, size: 20),
                           ),
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Please enter a display name';
+                            }
+                            return null;
+                          },
                         ),
                         const SizedBox(height: 14),
 
@@ -251,7 +292,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           keyboardType: TextInputType.phone,
                           decoration: const InputDecoration(
                             labelText: 'Phone Number (Optional)',
-                            hintText: '+1 (555) 234-5678',
+                            hintText: '+1 (555) 000-0000',
                             prefixIcon: Icon(Icons.phone_outlined, size: 20),
                           ),
                         ),

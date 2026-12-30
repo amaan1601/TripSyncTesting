@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/compass_pin_logo.dart';
 import '../../widgets/primary_button.dart';
-import '../../widgets/trip_card.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/avatar_illustration.dart';
 
 /// Home Dashboard Screen
 class HomeScreen extends StatefulWidget {
@@ -20,7 +20,10 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
-  bool _showEmptyState = false;
+
+  // Placeholder list for backend integration in a later phase
+  final List<dynamic> _upcomingTrips = [];
+  final List<dynamic> _recentTrips = [];
 
   @override
   void dispose() {
@@ -34,6 +37,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool hasTrips = _upcomingTrips.isNotEmpty || _recentTrips.isNotEmpty;
+
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
@@ -56,42 +61,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       iconSize: 32,
                       fontSize: 22,
                     ),
-                    Row(
-                      children: [
-                        IconButton(
-                          icon: Icon(
-                            _showEmptyState
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                            color: AppColors.mutedText,
-                          ),
-                          tooltip: 'Toggle Empty State Demo',
-                          onPressed: () {
-                            setState(() {
-                              _showEmptyState = !_showEmptyState;
-                            });
-                          },
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            if (widget.onNavigateTab != null) {
-                              widget.onNavigateTab!(3); // Profile tab
-                            }
-                          },
-                          child: const CircleAvatar(
-                            radius: 20,
-                            backgroundColor: AppColors.sand,
-                            child: Text(
-                              'AM',
-                              style: TextStyle(
-                                color: AppColors.brownText,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                    GestureDetector(
+                      onTap: () {
+                        if (widget.onNavigateTab != null) {
+                          widget.onNavigateTab!(3); // Profile tab
+                        }
+                      },
+                      child: const AvatarIllustration(
+                        avatarId: 0,
+                        radius: 20,
+                      ),
                     ),
                   ],
                 ),
@@ -153,124 +132,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: IconButton(
                         icon: const Icon(Icons.tune, color: AppColors.brownText),
                         onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Filter settings (Prototype)'),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
+                          if (widget.onNavigateTab != null) {
+                            widget.onNavigateTab!(2); // Explore tab
+                          }
                         },
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 22),
-
-                // Featured Forest Green Hero Card
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: AppColors.forestGreen,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.forestGreen.withValues(alpha: 0.25),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        right: -20,
-                        bottom: -20,
-                        child: Icon(
-                          Icons.map_outlined,
-                          size: 140,
-                          color: AppColors.white.withValues(alpha: 0.08),
-                        ),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: AppColors.oliveGreen,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.explore_outlined,
-                                    size: 14, color: AppColors.white),
-                                SizedBox(width: 4),
-                                Text(
-                                  'FEATURED EXPEDITION',
-                                  style: TextStyle(
-                                    color: AppColors.white,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Plan Your Next Group Adventure',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Coordinate itineraries, track expenses, and sync schedules effortlessly with your team.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.white.withValues(alpha: 0.85),
-                              height: 1.3,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          SizedBox(
-                            width: 180,
-                            child: ElevatedButton.icon(
-                              onPressed: () {
-                                if (widget.onNavigateTab != null) {
-                                  widget.onNavigateTab!(2); // Explore tab
-                                }
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.terracotta,
-                                foregroundColor: AppColors.white,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 10),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              icon: const Icon(Icons.compass_calibration, size: 18),
-                              label: const Text(
-                                'Explore Guides',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
                 ),
                 const SizedBox(height: 22),
 
@@ -295,20 +163,21 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: AppColors.brownText,
                       ),
                     ),
-                    TextButton(
-                      onPressed: () {
-                        if (widget.onNavigateTab != null) {
-                          widget.onNavigateTab!(1); // Trips tab
-                        }
-                      },
-                      child: const Text('View All'),
-                    ),
+                    if (hasTrips)
+                      TextButton(
+                        onPressed: () {
+                          if (widget.onNavigateTab != null) {
+                            widget.onNavigateTab!(1); // Trips tab
+                          }
+                        },
+                        child: const Text('View All'),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 10),
 
-                // Content Area (Cards or Empty State)
-                if (_showEmptyState)
+                // Clean Empty State when no trips exist
+                if (!hasTrips) ...[
                   EmptyState(
                     icon: Icons.card_travel_outlined,
                     title: 'No Active Trips Yet',
@@ -316,46 +185,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         'Ready to explore? Create your first trip itinerary and invite travel companions.',
                     buttonText: 'Plan First Trip',
                     onButtonPressed: _navigateToCreateTrip,
-                  )
-                else ...[
-                  TripCard(
-                    title: 'Kyoto Autumn Explorer',
-                    destination: 'Kyoto, Japan',
-                    dateRange: 'Oct 12 - Oct 20, 2026',
-                    status: 'Upcoming',
-                    memberCount: 4,
-                    bannerColor: AppColors.forestGreen,
-                    categoryIcon: Icons.temple_buddhist,
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Opening Kyoto Autumn Explorer (Prototype)'),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  TripCard(
-                    title: 'Amalfi Coast Retreat',
-                    destination: 'Positano & Amalfi, Italy',
-                    dateRange: 'Nov 02 - Nov 09, 2026',
-                    status: 'Upcoming',
-                    memberCount: 2,
-                    bannerColor: AppColors.oliveGreen,
-                    categoryIcon: Icons.sailing,
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Opening Amalfi Coast Retreat (Prototype)'),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    },
                   ),
                   const SizedBox(height: 24),
 
-                  // Recent Explorations Section
+                  // Recent Explorations Section Header
                   const Text(
                     'Recent Explorations',
                     style: TextStyle(
@@ -365,24 +198,57 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  TripCard(
-                    title: 'Banff National Park Hiking',
-                    destination: 'Alberta, Canada',
-                    dateRange: 'Aug 10 - Aug 17, 2026',
-                    status: 'Completed',
-                    memberCount: 3,
-                    bannerColor: AppColors.sand,
-                    categoryIcon: Icons.hiking,
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Opening Banff Expedition (Prototype)'),
-                          behavior: SnackBarBehavior.floating,
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppColors.paperBackground,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.borders),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: const BoxDecoration(
+                            color: AppColors.creamBackground,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.history_outlined,
+                            color: AppColors.mutedText,
+                            size: 24,
+                          ),
                         ),
-                      );
-                    },
+                        const SizedBox(width: 14),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'No Recent Trips',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.brownText,
+                                ),
+                              ),
+                              SizedBox(height: 2),
+                              Text(
+                                'Completed trips will appear here.',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.mutedText,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
+
                 const SizedBox(height: 20),
               ],
             ),

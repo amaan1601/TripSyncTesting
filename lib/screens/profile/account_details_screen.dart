@@ -2,9 +2,74 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/settings_tile.dart';
 
-/// Account Details Screen (Read-only account summary and security shortcuts)
+/// Account Details Screen (Prepared for Supabase Authentication)
 class AccountDetailsScreen extends StatelessWidget {
   const AccountDetailsScreen({super.key});
+
+  void _showPasswordResetDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.paperBackground,
+        title: const Row(
+          children: [
+            Icon(Icons.lock_reset_outlined, color: AppColors.terracotta),
+            SizedBox(width: 8),
+            Text('Password Reset'),
+          ],
+        ),
+        content: const Text(
+          'A password reset link can be sent to your registered email address once Supabase Authentication is connected.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showDeleteAccountDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.paperBackground,
+        title: const Row(
+          children: [
+            Icon(Icons.warning_amber_rounded, color: AppColors.errorRed),
+            SizedBox(width: 8),
+            Text('Delete Account'),
+          ],
+        ),
+        content: const Text(
+          'Account deletion will permanently remove your profile, trips, and itinerary data from PostgreSQL. This feature will be active when Supabase is connected.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Account deletion requested (Pending Supabase backend)'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.errorRed,
+            ),
+            child: const Text('Understand & Confirm'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +83,7 @@ class AccountDetailsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // User Card Header
+              // User Header Summary
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -29,11 +94,11 @@ class AccountDetailsScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     CircleAvatar(
-                      radius: 28,
+                      radius: 26,
                       backgroundColor: AppColors.forestGreen,
                       child: const Icon(
                         Icons.verified_user_outlined,
-                        size: 28,
+                        size: 26,
                         color: AppColors.white,
                       ),
                     ),
@@ -43,16 +108,16 @@ class AccountDetailsScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Alex Morgan',
+                            'Authenticated User',
                             style: TextStyle(
-                              fontSize: 18,
+                              fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: AppColors.brownText,
                             ),
                           ),
                           SizedBox(height: 2),
                           Text(
-                            'alex.morgan@example.com',
+                            'user@example.com',
                             style: TextStyle(
                               fontSize: 13,
                               color: AppColors.mutedText,
@@ -68,7 +133,7 @@ class AccountDetailsScreen extends StatelessWidget {
 
               // Account Information Card
               const Text(
-                'Account Information',
+                'Account Credentials',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -89,11 +154,10 @@ class AccountDetailsScreen extends StatelessWidget {
                       leading: Icon(Icons.badge_outlined, color: AppColors.brownText),
                       title: Text('Account ID', style: TextStyle(fontSize: 14)),
                       trailing: Text(
-                        'TS-8849201',
+                        'Pending Supabase Auth',
                         style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.brownText,
+                          fontSize: 12,
+                          color: AppColors.mutedText,
                         ),
                       ),
                     ),
@@ -102,7 +166,7 @@ class AccountDetailsScreen extends StatelessWidget {
                       leading: Icon(Icons.email_outlined, color: AppColors.brownText),
                       title: Text('Email Address', style: TextStyle(fontSize: 14)),
                       trailing: Text(
-                        'alex.morgan@example.com',
+                        'user@example.com',
                         style: TextStyle(
                           fontSize: 13,
                           color: AppColors.brownText,
@@ -114,19 +178,19 @@ class AccountDetailsScreen extends StatelessWidget {
                       leading: Icon(Icons.calendar_today_outlined, color: AppColors.brownText),
                       title: Text('Member Since', style: TextStyle(fontSize: 14)),
                       trailing: Text(
-                        'October 12, 2025',
+                        'Pending Registration',
                         style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.brownText,
+                          fontSize: 12,
+                          color: AppColors.mutedText,
                         ),
                       ),
                     ),
                     Divider(),
                     ListTile(
                       leading: Icon(Icons.security_outlined, color: AppColors.brownText),
-                      title: Text('Authentication', style: TextStyle(fontSize: 14)),
+                      title: Text('Auth Provider', style: TextStyle(fontSize: 14)),
                       trailing: Text(
-                        'Email & Password',
+                        'Supabase Auth',
                         style: TextStyle(
                           fontSize: 13,
                           color: AppColors.brownText,
@@ -138,9 +202,9 @@ class AccountDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
 
-              // Security & Management Actions Card
+              // Account Actions Card
               const Text(
-                'Security Actions',
+                'Account Actions',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -159,8 +223,8 @@ class AccountDetailsScreen extends StatelessWidget {
                   children: [
                     SettingsTile(
                       icon: Icons.edit_outlined,
-                      title: 'Edit Profile Information',
-                      subtitle: 'Update full name, phone & display photo',
+                      title: 'Edit Profile Details',
+                      subtitle: 'Update display name, avatar & phone',
                       onTap: () {
                         Navigator.pushNamed(context, '/profile/edit');
                       },
@@ -169,11 +233,11 @@ class AccountDetailsScreen extends StatelessWidget {
                     SettingsTile(
                       icon: Icons.mark_email_read_outlined,
                       title: 'Change Email Address',
-                      subtitle: 'Update primary account email',
+                      subtitle: 'Update primary authentication email',
                       onTap: () {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Change Email Screen (Stage 2)'),
+                            content: Text('Email change requires Supabase Auth connection'),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
@@ -182,16 +246,9 @@ class AccountDetailsScreen extends StatelessWidget {
                     const Divider(),
                     SettingsTile(
                       icon: Icons.lock_reset_outlined,
-                      title: 'Change Password',
-                      subtitle: 'Update account password',
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Change Password Screen (Stage 2)'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
+                      title: 'Send Password Reset Email',
+                      subtitle: 'Request password recovery via email',
+                      onTap: () => _showPasswordResetDialog(context),
                     ),
                     const Divider(),
                     SettingsTile(
@@ -200,38 +257,7 @@ class AccountDetailsScreen extends StatelessWidget {
                       textColor: AppColors.errorRed,
                       title: 'Delete Account',
                       subtitle: 'Permanently remove account and data',
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            backgroundColor: AppColors.paperBackground,
-                            title: const Row(
-                              children: [
-                                Icon(Icons.warning_amber_rounded,
-                                    color: AppColors.errorRed),
-                                SizedBox(width: 8),
-                                Text('Delete Account'),
-                              ],
-                            ),
-                            content: const Text(
-                              'Account deletion is permanent. This is a prototype action and will not delete your data.',
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context),
-                                child: const Text('Cancel'),
-                              ),
-                              ElevatedButton(
-                                onPressed: () => Navigator.pop(context),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.errorRed,
-                                ),
-                                child: const Text('Delete Account'),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
+                      onTap: () => _showDeleteAccountDialog(context),
                     ),
                   ],
                 ),

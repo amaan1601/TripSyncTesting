@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 
-/// Explore & Destination Discovery Screen
+/// Explore & Place Discovery Screen (Prepared for Google Maps Places)
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
 
@@ -10,84 +10,64 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-  String _selectedCategory = 'All';
+  final TextEditingController _searchController = TextEditingController();
+  String? _selectedPlace;
 
-  final List<String> _categories = [
-    'All',
-    'Mountains',
-    'Beaches',
-    'Historic',
-    'Nature',
-    'Culinary',
-  ];
-
-  final List<Map<String, dynamic>> _destinations = [
-    {
-      'title': 'Kyoto, Japan',
-      'category': 'Historic',
-      'tag': 'Popular Spot',
-      'rating': '4.9',
-      'imageIcon': Icons.temple_buddhist,
-      'color': AppColors.forestGreen,
-      'description':
-          'Ancient temples, sublime zen gardens, and vibrant autumn foliage.',
-    },
-    {
-      'title': 'Amalfi Coast, Italy',
-      'category': 'Beaches',
-      'tag': 'Coastal Getaway',
-      'rating': '4.8',
-      'imageIcon': Icons.sailing,
-      'color': AppColors.terracotta,
-      'description':
-          'Pastel-colored cliffside villages, azure waters, and Mediterranean dining.',
-    },
-    {
-      'title': 'Banff, Canada',
-      'category': 'Mountains',
-      'tag': 'Alpine Adventure',
-      'rating': '4.9',
-      'imageIcon': Icons.landscape,
-      'color': AppColors.oliveGreen,
-      'description':
-          'Turquoise glacial lakes, dramatic Rocky Mountain peaks, and abundant wildlife.',
-    },
-    {
-      'title': 'Santorini, Greece',
-      'category': 'Beaches',
-      'tag': 'Romantic Escape',
-      'rating': '4.7',
-      'imageIcon': Icons.beach_access,
-      'color': AppColors.sand,
-      'description':
-          'Iconic whitewashed architecture, volcanic beaches, and legendary sunsets.',
-    },
+  // Placeholder place search results prepared for Google Maps Places API
+  final List<String> _samplePlaces = [
+    'Kyoto, Japan',
+    'Amalfi Coast, Italy',
+    'Banff National Park, Canada',
+    'Santorini, Greece',
+    'Paris, France',
+    'Tokyo, Japan',
   ];
 
   @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final filteredDestinations = _selectedCategory == 'All'
-        ? _destinations
-        : _destinations
-            .where((d) => d['category'] == _selectedCategory)
+    final query = _searchController.text.trim().toLowerCase();
+    final results = query.isEmpty
+        ? _samplePlaces
+        : _samplePlaces
+            .where((place) => place.toLowerCase().contains(query))
             .toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Explore Destinations'),
+        title: const Text('Explore Places'),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Search Input
+              // Simple Place Search Input
               TextField(
+                controller: _searchController,
+                onChanged: (val) {
+                  setState(() {});
+                },
                 decoration: InputDecoration(
-                  hintText: 'Search city, country, or attraction...',
+                  hintText: 'Search city, landmark, or place...',
                   prefixIcon: const Icon(Icons.search, color: AppColors.mutedText),
-                  suffixIcon: const Icon(Icons.tune, color: AppColors.brownText),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear, size: 18),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {
+                              _selectedPlace = null;
+                            });
+                          },
+                        )
+                      : null,
                   filled: true,
                   fillColor: AppColors.paperBackground,
                   border: OutlineInputBorder(
@@ -98,174 +78,133 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Category Filter Chips
-              SizedBox(
-                height: 38,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _categories.length,
-                  separatorBuilder: (context, index) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final cat = _categories[index];
-                    final isSelected = cat == _selectedCategory;
-                    return ChoiceChip(
-                      label: Text(cat),
-                      selected: isSelected,
-                      selectedColor: AppColors.terracotta,
-                      backgroundColor: AppColors.paperBackground,
-                      labelStyle: TextStyle(
-                        color: isSelected ? AppColors.white : AppColors.brownText,
-                        fontWeight:
-                            isSelected ? FontWeight.bold : FontWeight.normal,
-                        fontSize: 13,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        side: BorderSide(
-                          color: isSelected
-                              ? AppColors.terracotta
-                              : AppColors.borders,
-                        ),
-                      ),
-                      onSelected: (selected) {
-                        setState(() {
-                          _selectedCategory = cat;
-                        });
-                      },
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 22),
-
               const Text(
-                'Top Travel Destinations',
+                'Places & Locations',
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: AppColors.brownText,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 6),
+              const Text(
+                'Search places to add directly to your trip itinerary.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.mutedText,
+                ),
+              ),
+              const SizedBox(height: 14),
 
-              // Destination Cards Grid / List
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: filteredDestinations.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 14),
-                itemBuilder: (context, index) {
-                  final dest = filteredDestinations[index];
-                  return Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Exploring ${dest['title']} (Prototype)'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            height: 120,
-                            width: double.infinity,
-                            color: dest['color'] as Color,
-                            child: Stack(
-                              children: [
-                                Center(
-                                  child: Icon(
-                                    dest['imageIcon'] as IconData,
-                                    size: 64,
-                                    color: AppColors.white.withValues(alpha: 0.3),
-                                  ),
+              // Search Results List
+              Expanded(
+                child: results.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.location_off_outlined,
+                              size: 44,
+                              color: AppColors.mutedText,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'No places found for "${_searchController.text}"',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: AppColors.brownText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : ListView.separated(
+                        itemCount: results.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final place = results[index];
+                          final isSelected = _selectedPlace == place;
+
+                          return Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.paperBackground,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: isSelected
+                                    ? AppColors.terracotta
+                                    : AppColors.borders,
+                                width: isSelected ? 1.5 : 1.0,
+                              ),
+                            ),
+                            child: ListTile(
+                              leading: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: const BoxDecoration(
+                                  color: AppColors.creamBackground,
+                                  shape: BoxShape.circle,
                                 ),
-                                Positioned(
-                                  top: 12,
-                                  left: 12,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.brownText.withValues(alpha: 0.75),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Text(
-                                      dest['tag'] as String,
-                                      style: const TextStyle(
-                                        color: AppColors.white,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
+                                child: const Icon(
+                                  Icons.place_outlined,
+                                  color: AppColors.terracotta,
+                                  size: 20,
+                                ),
+                              ),
+                              title: Text(
+                                place,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.brownText,
+                                ),
+                              ),
+                              subtitle: const Text(
+                                'Prepared for Google Maps Places API',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.mutedText,
+                                ),
+                              ),
+                              trailing: ElevatedButton.icon(
+                                onPressed: () {
+                                  setState(() {
+                                    _selectedPlace = place;
+                                  });
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'Selected "$place" (Add to Itinerary placeholder)',
                                       ),
+                                      backgroundColor: AppColors.forestGreen,
+                                      behavior: SnackBarBehavior.floating,
                                     ),
+                                  );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: isSelected
+                                      ? AppColors.forestGreen
+                                      : AppColors.terracotta,
+                                  foregroundColor: AppColors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 6),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
                                   ),
                                 ),
-                                Positioned(
-                                  top: 12,
-                                  right: 12,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.paperBackground,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Icon(
-                                          Icons.star,
-                                          size: 14,
-                                          color: AppColors.warningAmber,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          dest['rating'] as String,
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                            color: AppColors.brownText,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                                icon: Icon(
+                                  isSelected ? Icons.check : Icons.add,
+                                  size: 14,
                                 ),
-                              ],
+                                label: Text(
+                                  isSelected ? 'Selected' : 'Add to Trip',
+                                  style: const TextStyle(fontSize: 11),
+                                ),
+                              ),
                             ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  dest['title'] as String,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.brownText,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  dest['description'] as String,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: AppColors.mutedText,
-                                    height: 1.3,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                          );
+                        },
                       ),
-                    ),
-                  );
-                },
               ),
             ],
           ),

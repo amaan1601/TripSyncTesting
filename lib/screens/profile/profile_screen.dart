@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/settings_tile.dart';
+import '../../widgets/avatar_illustration.dart';
 
 /// User Profile Screen (Main Tab)
 class ProfileScreen extends StatefulWidget {
@@ -12,7 +13,15 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  String _fullName = 'Alex Morgan';
+  // Prepared for authenticated user state in Supabase phase
+  String _displayName = 'Traveler';
+  final String _email = 'user@example.com';
+  int _selectedAvatarId = 0;
+
+  // Prepared for database trip statistics
+  final int _activeTripsCount = 0;
+  final int _destinationsCount = 0;
+  final int _groupsCount = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -54,17 +63,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     Row(
                       children: [
-                        CircleAvatar(
+                        AvatarIllustration(
+                          avatarId: _selectedAvatarId,
                           radius: 32,
-                          backgroundColor: AppColors.terracotta,
-                          child: const Text(
-                            'AM',
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.white,
-                            ),
-                          ),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
@@ -72,7 +73,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _fullName,
+                                _displayName,
                                 style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
@@ -80,28 +81,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              const Text(
-                                'alex.morgan@example.com',
-                                style: TextStyle(
+                              Text(
+                                _email,
+                                style: const TextStyle(
                                   fontSize: 13,
                                   color: AppColors.mutedText,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: AppColors.sand.withValues(alpha: 0.5),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const Text(
-                                  '✈️ Pro Explorer',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.brownText,
-                                  ),
                                 ),
                               ),
                             ],
@@ -116,11 +100,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       height: 40,
                       icon: Icons.edit_outlined,
                       onPressed: () async {
-                        final result =
-                            await Navigator.pushNamed(context, '/profile/edit');
-                        if (result is Map && result.containsKey('fullName')) {
+                        final result = await Navigator.pushNamed(
+                          context,
+                          '/profile/edit',
+                          arguments: {
+                            'displayName': _displayName,
+                            'email': _email,
+                            'avatarId': _selectedAvatarId,
+                          },
+                        );
+                        if (result is Map) {
                           setState(() {
-                            _fullName = result['fullName'];
+                            if (result.containsKey('displayName')) {
+                              _displayName = result['displayName'];
+                            }
+                            if (result.containsKey('avatarId')) {
+                              _selectedAvatarId = result['avatarId'];
+                            }
                           });
                         }
                       },
@@ -130,7 +126,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Trip Statistics Summary Card
+              // Trip Statistics Summary Card (Prepared for Real Database Values)
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -140,11 +136,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _buildStatItem('3', 'Active Trips'),
-                    Container(height: 30, width: 1, color: AppColors.borders.withValues(alpha: 0.3)),
-                    _buildStatItem('12', 'Destinations'),
-                    Container(height: 30, width: 1, color: AppColors.borders.withValues(alpha: 0.3)),
-                    _buildStatItem('2', 'Groups'),
+                    _buildStatItem('$_activeTripsCount', 'Active Trips'),
+                    Container(
+                      height: 30,
+                      width: 1,
+                      color: AppColors.borders.withValues(alpha: 0.3),
+                    ),
+                    _buildStatItem('$_destinationsCount', 'Destinations'),
+                    Container(
+                      height: 30,
+                      width: 1,
+                      color: AppColors.borders.withValues(alpha: 0.3),
+                    ),
+                    _buildStatItem('$_groupsCount', 'Groups'),
                   ],
                 ),
               ),
@@ -172,7 +176,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     SettingsTile(
                       icon: Icons.person_outline,
                       title: 'Account Details',
-                      subtitle: 'View credentials, email & membership info',
+                      subtitle: 'View credentials & authentication info',
                       onTap: () {
                         Navigator.pushNamed(context, '/profile/account-details');
                       },
@@ -181,23 +185,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     SettingsTile(
                       icon: Icons.settings_outlined,
                       title: 'Settings & Preferences',
-                      subtitle: 'Theme, notifications, privacy & options',
+                      subtitle: 'Theme, notifications & location controls',
                       onTap: () {
                         Navigator.pushNamed(context, '/settings');
-                      },
-                    ),
-                    const Divider(),
-                    SettingsTile(
-                      icon: Icons.help_outline,
-                      title: 'Help & Support',
-                      subtitle: 'FAQs, guides & support chat',
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Help Centre & Support (Stage 4)'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
                       },
                     ),
                   ],
@@ -227,8 +217,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ElevatedButton(
                           onPressed: () {
                             Navigator.pop(context);
-                            Navigator.of(context)
-                                .pushNamedAndRemoveUntil('/login', (route) => false);
+                            Navigator.of(context).pushNamedAndRemoveUntil(
+                                '/login', (route) => false);
                           },
                           child: const Text('Log Out'),
                         ),

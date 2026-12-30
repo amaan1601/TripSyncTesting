@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
-import '../../widgets/trip_card.dart';
+import '../../widgets/empty_state.dart';
 
-/// Trips Management Screen
+/// Trips Management Screen (Prepared for Supabase trips query)
 class TripsScreen extends StatefulWidget {
   const TripsScreen({super.key});
 
@@ -13,7 +13,11 @@ class TripsScreen extends StatefulWidget {
 class _TripsScreenState extends State<TripsScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final TextEditingController _searchController = TextEditingController();
+
+  // Prepared for trips loaded from Supabase in a later phase
+  final List<dynamic> _upcomingTrips = [];
+  final List<dynamic> _completedTrips = [];
+  final List<dynamic> _allTrips = [];
 
   @override
   void initState() {
@@ -24,7 +28,6 @@ class _TripsScreenState extends State<TripsScreen>
   @override
   void dispose() {
     _tabController.dispose();
-    _searchController.dispose();
     super.dispose();
   }
 
@@ -71,84 +74,44 @@ class _TripsScreenState extends State<TripsScreen>
         controller: _tabController,
         children: [
           // Upcoming Trips Tab
-          ListView(
-            padding: const EdgeInsets.only(left: 20, right: 20, top: 20, bottom: 80),
-            children: [
-              TripCard(
-                title: 'Kyoto Autumn Explorer',
-                destination: 'Kyoto, Japan',
-                dateRange: 'Oct 12 - Oct 20, 2026',
-                status: 'Upcoming',
-                memberCount: 4,
-                bannerColor: AppColors.forestGreen,
-                categoryIcon: Icons.temple_buddhist,
-              ),
-              const SizedBox(height: 14),
-              TripCard(
-                title: 'Amalfi Coast Retreat',
-                destination: 'Positano & Amalfi, Italy',
-                dateRange: 'Nov 02 - Nov 09, 2026',
-                status: 'Upcoming',
-                memberCount: 2,
-                bannerColor: AppColors.oliveGreen,
-                categoryIcon: Icons.sailing,
-              ),
-            ],
-          ),
+          _buildTripsList(_upcomingTrips, 'No Upcoming Trips',
+              'Plan a new trip and invite travel companions.'),
 
           // Completed Trips Tab
-          ListView(
-            padding: const EdgeInsets.only(left: 20, right: 20, top: 20, bottom: 80),
-            children: [
-              TripCard(
-                title: 'Banff National Park Hiking',
-                destination: 'Alberta, Canada',
-                dateRange: 'Aug 10 - Aug 17, 2026',
-                status: 'Completed',
-                memberCount: 3,
-                bannerColor: AppColors.sand,
-                categoryIcon: Icons.hiking,
-              ),
-            ],
-          ),
+          _buildTripsList(_completedTrips, 'No Completed Trips',
+              'Past travel itineraries will be archived here.'),
 
           // All Trips Tab
-          ListView(
-            padding: const EdgeInsets.only(left: 20, right: 20, top: 20, bottom: 80),
-            children: [
-              TripCard(
-                title: 'Kyoto Autumn Explorer',
-                destination: 'Kyoto, Japan',
-                dateRange: 'Oct 12 - Oct 20, 2026',
-                status: 'Upcoming',
-                memberCount: 4,
-                bannerColor: AppColors.forestGreen,
-                categoryIcon: Icons.temple_buddhist,
-              ),
-              const SizedBox(height: 14),
-              TripCard(
-                title: 'Amalfi Coast Retreat',
-                destination: 'Positano & Amalfi, Italy',
-                dateRange: 'Nov 02 - Nov 09, 2026',
-                status: 'Upcoming',
-                memberCount: 2,
-                bannerColor: AppColors.oliveGreen,
-                categoryIcon: Icons.sailing,
-              ),
-              const SizedBox(height: 14),
-              TripCard(
-                title: 'Banff National Park Hiking',
-                destination: 'Alberta, Canada',
-                dateRange: 'Aug 10 - Aug 17, 2026',
-                status: 'Completed',
-                memberCount: 3,
-                bannerColor: AppColors.sand,
-                categoryIcon: Icons.hiking,
-              ),
-            ],
-          ),
+          _buildTripsList(_allTrips, 'No Trips Found',
+              'Start your journey by creating your first trip.'),
         ],
       ),
+    );
+  }
+
+  Widget _buildTripsList(List<dynamic> trips, String emptyTitle, String emptyMessage) {
+    if (trips.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Center(
+          child: EmptyState(
+            icon: Icons.luggage_outlined,
+            title: emptyTitle,
+            message: emptyMessage,
+            buttonText: 'Create Trip',
+            onButtonPressed: _navigateToCreateTrip,
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.only(left: 20, right: 20, top: 20, bottom: 80),
+      itemCount: trips.length,
+      itemBuilder: (context, index) {
+        // Render trip cards when real trips are retrieved from Supabase
+        return const SizedBox.shrink();
+      },
     );
   }
 }

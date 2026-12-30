@@ -2,9 +2,92 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/settings_tile.dart';
 
-/// Settings Home Screen
-class SettingsScreen extends StatelessWidget {
+/// Clean & Compact Settings Screen
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  bool _notificationsEnabled = true;
+  bool _locationPermissionEnabled = false;
+
+  void _showAppearanceDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.paperBackground,
+        title: const Text('Appearance & Theme'),
+        content: const Text(
+          'TripSync uses the Earthy Light design system by default.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showDefaultPreferencesDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.paperBackground,
+        title: const Text('Default Trip Preferences'),
+        content: const Text(
+          'Default trip duration (e.g. 3 days) and default traveler count can be configured here.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAboutDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.paperBackground,
+        title: const Row(
+          children: [
+            Icon(Icons.explore, color: AppColors.terracotta),
+            SizedBox(width: 8),
+            Text('About TripSync'),
+          ],
+        ),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'TripSync 0.0.1',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+            SizedBox(height: 6),
+            Text(
+              'Smart Travel Planning and Trip Coordination App built with Flutter.',
+              style: TextStyle(fontSize: 13, color: AppColors.mutedText),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +102,7 @@ class SettingsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // SECTION 1: ACCOUNT
-              _buildSectionHeader('Account Settings'),
+              _buildSectionHeader('Account'),
               const SizedBox(height: 8),
               Container(
                 decoration: BoxDecoration(
@@ -32,7 +115,7 @@ class SettingsScreen extends StatelessWidget {
                     SettingsTile(
                       icon: Icons.person_outline,
                       title: 'Account Details',
-                      subtitle: 'Email, ID & authentication info',
+                      subtitle: 'View credentials & authentication info',
                       onTap: () {
                         Navigator.pushNamed(context, '/profile/account-details');
                       },
@@ -41,31 +124,17 @@ class SettingsScreen extends StatelessWidget {
                     SettingsTile(
                       icon: Icons.edit_outlined,
                       title: 'Edit Profile',
-                      subtitle: 'Full name, phone & display avatar',
+                      subtitle: 'Update display name, avatar & phone',
                       onTap: () {
                         Navigator.pushNamed(context, '/profile/edit');
-                      },
-                    ),
-                    const Divider(),
-                    SettingsTile(
-                      icon: Icons.lock_outline,
-                      title: 'Change Password',
-                      subtitle: 'Update your security credentials',
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Change Password Screen (Stage 2)'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
                       },
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
 
-              // SECTION 2: PREFERENCES
+              // SECTION 2: APPLICATION PREFERENCES
               _buildSectionHeader('Application Preferences'),
               const SizedBox(height: 8),
               Container(
@@ -77,50 +146,22 @@ class SettingsScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     SettingsTile(
-                      icon: Icons.palette_outlined,
-                      title: 'Appearance & Theme',
-                      subtitle: 'Earthy Light (Active default)',
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Appearance Settings (Stage 2)'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(),
-                    SettingsTile(
-                      icon: Icons.language_outlined,
-                      title: 'Language',
-                      subtitle: 'English (US)',
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Language Settings (Stage 2)'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(),
-                    SettingsTile(
                       icon: Icons.tune_outlined,
                       title: 'Default Trip Preferences',
                       subtitle: 'Default travel duration & companion count',
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Default Trip Preferences (Stage 2)'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
+                      onTap: _showDefaultPreferencesDialog,
+                    ),
+                    const Divider(),
+                    SettingsTile(
+                      icon: Icons.palette_outlined,
+                      title: 'Appearance and Theme',
+                      subtitle: 'Earthy Light theme (Default)',
+                      onTap: _showAppearanceDialog,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
 
               // SECTION 3: NOTIFICATIONS
               _buildSectionHeader('Notifications'),
@@ -131,28 +172,44 @@ class SettingsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.borders),
                 ),
-                child: Column(
-                  children: [
-                    SettingsTile(
-                      icon: Icons.notifications_none_outlined,
-                      title: 'Notification Preferences',
-                      subtitle: 'Trip alerts, reminders & updates',
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Notification Preferences (Stage 2)'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
+                child: SwitchListTile(
+                  value: _notificationsEnabled,
+                  activeTrackColor: AppColors.terracotta,
+                  secondary: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.forestGreen.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                  ],
+                    child: const Icon(
+                      Icons.notifications_none_outlined,
+                      size: 20,
+                      color: AppColors.forestGreen,
+                    ),
+                  ),
+                  title: const Text(
+                    'Trip Notifications',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.brownText,
+                    ),
+                  ),
+                  subtitle: const Text(
+                    'Receive trip updates & itinerary reminders',
+                    style: TextStyle(fontSize: 12, color: AppColors.mutedText),
+                  ),
+                  onChanged: (val) {
+                    setState(() {
+                      _notificationsEnabled = val;
+                    });
+                  },
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
 
-              // SECTION 4: PRIVACY & SECURITY
-              _buildSectionHeader('Privacy & Security'),
+              // SECTION 4: PRIVACY & PERMISSIONS
+              _buildSectionHeader('Privacy & Permissions'),
               const SizedBox(height: 8),
               Container(
                 decoration: BoxDecoration(
@@ -160,56 +217,44 @@ class SettingsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.borders),
                 ),
-                child: Column(
-                  children: [
-                    SettingsTile(
-                      icon: Icons.location_on_outlined,
-                      title: 'Location Permissions',
-                      subtitle: 'Map & destination permission controls',
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Location Permissions (Stage 3)'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
+                child: SwitchListTile(
+                  value: _locationPermissionEnabled,
+                  activeTrackColor: AppColors.terracotta,
+                  secondary: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.forestGreen.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    const Divider(),
-                    SettingsTile(
-                      icon: Icons.security_outlined,
-                      title: 'Privacy Information',
-                      subtitle: 'How TripSync handles your data',
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Privacy Information (Stage 3)'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
+                    child: const Icon(
+                      Icons.location_on_outlined,
+                      size: 20,
+                      color: AppColors.forestGreen,
                     ),
-                    const Divider(),
-                    SettingsTile(
-                      icon: Icons.storage_outlined,
-                      title: 'Data & Account Management',
-                      subtitle: 'Cache, offline storage & export options',
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Data Management (Stage 3)'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
+                  ),
+                  title: const Text(
+                    'Location Permission Controls',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.brownText,
                     ),
-                  ],
+                  ),
+                  subtitle: const Text(
+                    'Required for live location sharing & map places',
+                    style: TextStyle(fontSize: 12, color: AppColors.mutedText),
+                  ),
+                  onChanged: (val) {
+                    setState(() {
+                      _locationPermissionEnabled = val;
+                    });
+                  },
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
 
               // SECTION 5: SUPPORT & ABOUT
-              _buildSectionHeader('Support & About'),
+              _buildSectionHeader('Support and About'),
               const SizedBox(height: 8),
               Container(
                 decoration: BoxDecoration(
@@ -217,50 +262,11 @@ class SettingsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.borders),
                 ),
-                child: Column(
-                  children: [
-                    SettingsTile(
-                      icon: Icons.help_outline,
-                      title: 'Help Centre & FAQs',
-                      subtitle: 'Guides, answers & trip planning tips',
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Help Centre (Stage 4)'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(),
-                    SettingsTile(
-                      icon: Icons.support_agent_outlined,
-                      title: 'Contact Support',
-                      subtitle: 'Reach out to the TripSync team',
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Contact Support (Stage 4)'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(),
-                    SettingsTile(
-                      icon: Icons.info_outline,
-                      title: 'About TripSync',
-                      subtitle: 'Version 1.0.0 • Earthy Design System',
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('About TripSync (Stage 4)'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
-                    ),
-                  ],
+                child: SettingsTile(
+                  icon: Icons.info_outline,
+                  title: 'About TripSync',
+                  subtitle: 'TripSync 0.0.1 • App information',
+                  onTap: _showAboutDialog,
                 ),
               ),
               const SizedBox(height: 20),

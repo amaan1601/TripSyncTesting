@@ -70,10 +70,11 @@ class _SplashScreenState extends State<SplashScreen> {
               child: Column(
                 children: [
                   const Text(
-                    'Version 1.0.0 • Earthy Prototype',
+                    'TripSync 0.0.1',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.mutedText,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 12),
